@@ -7,23 +7,36 @@ import SeriesCTA from '../components/SeriesCTA';
 import AIMovieMatch from '../components/AIMovieMatch';
 
 const BASEURL = process.env.REACT_APP_BASE_URL;
+const MAX_SPLASH_MS = 8000;
+
+// Only show the splash once per visit, not every time Home is opened
+let splashDone = false;
 
 function Home() {
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(!splashDone);
   const [selectedMovie, setSelectedMovie] = useState(null);
 
   useEffect(() => {
+    if (splashDone) return undefined;
+    const hideSplash = () => {
+      splashDone = true;
+      setShowSplash(false);
+    };
+    // Never leave the user stuck on the splash if the server doesn't answer
+    const timer = setTimeout(hideSplash, MAX_SPLASH_MS);
+
     const wakeServer = async () => {
       try {
         await axios.get('https://filmpeek.fly.dev/api/movie/popular-movies');
-        setShowSplash(false); // only hide splash once we get a response
       } catch (err) {
         console.error('Backend still sleeping...');
-        // optionally retry until it wakes
+      } finally {
+        hideSplash();
       }
     };
 
     wakeServer();
+    return () => clearTimeout(timer);
   }, []);
 
   return (

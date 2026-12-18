@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { InformationCircleIcon, PlayIcon } from '@heroicons/react/24/solid';
 import MovieModal from './MovieModal';
+import { isTv as isTvDevice } from '../tv/tvMode';
 import {
   getTrendingMovies,
   getMovieDetails,
@@ -65,7 +66,7 @@ const Hero = ({ mediaType = 'movie' }) => {
         <div
           className="absolute top-0 left-0 w-full h-full bg-cover bg-center"
           style={{
-            backgroundImage: `url(https://image.tmdb.org/t/p/original${movie.backdrop_path})`,
+            backgroundImage: `url(https://image.tmdb.org/t/p/${isTvDevice ? 'w1280' : 'original'}${movie.backdrop_path})`,
           }}
         />
 
@@ -79,6 +80,7 @@ const Hero = ({ mediaType = 'movie' }) => {
             </p>
             <div className="mt-6 flex flex-row flex-wrap gap-3">
               <button
+                data-autofocus
                 onClick={() =>
                   navigate(
                     mediaType === 'tv' || movie.media_type === 'tv'

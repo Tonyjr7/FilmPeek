@@ -1,3 +1,5 @@
+import { isTv, switchTvMode } from '../tv/tvMode';
+
 const Footer = () => {
   return (
     <footer className="bg-zinc-900 text-gray-400 mt-20">
@@ -16,7 +18,7 @@ const Footer = () => {
           <h3 className="text-white text-lg font-semibold mb-4">Quick Links</h3>
           <ul className="space-y-2 text-sm">
             <li>
-              <a href="#" className="hover:text-white transition">
+              <a href="/" className="hover:text-white transition">
                 Home
               </a>
             </li>
@@ -29,6 +31,14 @@ const Footer = () => {
               <a href="/search" className="hover:text-white transition">
                 Search
               </a>
+            </li>
+            <li>
+              <button
+                onClick={() => switchTvMode(!isTv)}
+                className="hover:text-white transition"
+              >
+                {isTv ? 'Turn off TV mode' : 'Turn on TV mode'}
+              </button>
             </li>
           </ul>
         </div>

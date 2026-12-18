@@ -7,6 +7,8 @@ import api, {
   getSimilarSeries,
 } from '../utils/api';
 import MovieModal from './MovieModal';
+import pressable from '../tv/pressable';
+import { isTv as isTvDevice } from '../tv/tvMode';
 
 export default function MovieCardRow({ title, endpoint, mediaType = 'movie' }) {
   const [movies, setMovies] = useState([]);
@@ -81,6 +83,7 @@ export default function MovieCardRow({ title, endpoint, mediaType = 'movie' }) {
         <button
           onClick={() => handleScroll('left')}
           aria-label="Scroll left"
+          tabIndex={-1}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-black/80 hover:bg-amber-500 hover:text-black text-white p-3 rounded-r-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center border-y border-r border-white/20"
         >
           <ChevronLeftIcon className="w-7 h-7" />
@@ -89,21 +92,26 @@ export default function MovieCardRow({ title, endpoint, mediaType = 'movie' }) {
         {/* Scrollable Container */}
         <div
           ref={rowRef}
-          className="flex overflow-x-auto space-x-4 scrollbar-hide scroll-smooth pb-2 pt-2"
+          className="tv-row flex overflow-x-auto space-x-4 scrollbar-hide scroll-smooth pb-2 pt-2"
         >
           {movies.map((movie) => (
             <div
               key={movie.id}
-              onClick={() => handleMoreInfoClick(movie.id, movie.media_type || mediaType)}
-              className="w-[215px] h-[322px] flex-shrink-0 bg-zinc-800 rounded-md overflow-hidden transition-transform duration-200 hover:scale-105 cursor-pointer"
+              {...pressable(
+                () =>
+                  handleMoreInfoClick(movie.id, movie.media_type || mediaType),
+                movie.title,
+              )}
+              className="tv-card tv-card-size w-[215px] h-[322px] flex-shrink-0 bg-zinc-800 rounded-md overflow-hidden transition-transform duration-200 hover:scale-105 cursor-pointer"
             >
               <img
                 src={
                   movie.poster_path
-                    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+                    ? `https://image.tmdb.org/t/p/${isTvDevice ? 'w342' : 'w500'}${movie.poster_path}`
                     : '/placeholder.png'
                 }
                 alt={movie.title}
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -114,6 +122,7 @@ export default function MovieCardRow({ title, endpoint, mediaType = 'movie' }) {
         <button
           onClick={() => handleScroll('right')}
           aria-label="Scroll right"
+          tabIndex={-1}
           className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-black/80 hover:bg-amber-500 hover:text-black text-white p-3 rounded-l-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center border-y border-l border-white/20"
         >
           <ChevronRightIcon className="w-7 h-7" />

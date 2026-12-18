@@ -71,6 +71,13 @@ export const signUp = (name, email, password) =>
 export const signIn = (email, password) =>
   api.post('auth/signin', { email, password });
 
+// QR code login for TVs
+export const startDeviceLogin = () => api.post('auth/device/start');
+export const pollDeviceLogin = (deviceCode) =>
+  api.post('auth/device/poll', { deviceCode });
+export const approveDeviceLogin = (userCode) =>
+  api.post('auth/device/approve', { userCode });
+
 export const userProfile = (token) =>
   api.get('auth/user/profile', {
     headers: { Authorization: `Bearer ${token}` },
