@@ -19,7 +19,7 @@ const BACKSPACE = 8;
 // TV's browser itself, it arrives as ordinary history navigation instead.
 const BACK_KEY_CODES = [27, BACKSPACE, 461, 10009];
 
-const isTextField = (el) =>
+export const isTextField = (el) =>
   el.tagName === 'TEXTAREA' ||
   (el.tagName === 'INPUT' &&
     !/^(button|submit|checkbox|radio)$/.test(el.type));
@@ -73,6 +73,53 @@ export function goBack(navigate) {
   else navigate('/', { replace: true });
 }
 
+// Returns false if there was nowhere to go
+export function moveFocus(direction, { scrollIfStuck = false } = {}) {
+  if (nothingFocused()) return focusFirst();
+  const next = findNext(document.activeElement, direction);
+  if (next) {
+    focusElement(next);
+    return true;
+  }
+  if (scrollIfStuck && (direction === 'up' || direction === 'down')) {
+    const distance = window.innerHeight * 0.6;
+    window.scrollBy(0, direction === 'down' ? distance : -distance);
+  }
+  return false;
+}
+
+export function pressOk() {
+  const el = document.activeElement;
+  if (nothingFocused()) {
+    focusFirst();
+  } else if (isTextField(el)) {
+    // Same as Enter on a keyboard: let the field react, then submit its form
+    const handled = !el.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    if (!handled && el.form) {
+      el.form.querySelector('[type="submit"]')?.click();
+    }
+  } else {
+    el.click();
+  }
+}
+
+// Returns false on the home page, where there is nothing to go back to
+export function pressBack(navigate) {
+  if (document.querySelector('[data-overlay]')) {
+    window.history.back(); // useOverlay closes the popup
+    return true;
+  }
+  if (window.location.pathname === '/') return false;
+  goBack(navigate);
+  return true;
+}
+
 export default function useTvNavigation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -86,28 +133,15 @@ export default function useTvNavigation() {
       const direction = ARROWS[e.key] || ARROWS[e.keyCode];
 
       if (direction) {
-        if (nothingFocused()) {
-          if (focusFirst()) e.preventDefault();
-          return;
-        }
         if (caretCanMove(active, direction)) return;
-        const next = findNext(active, direction);
         // With nothing further that way, the browser scrolls as usual
-        if (!next) return;
-        e.preventDefault();
-        focusElement(next);
+        if (moveFocus(direction)) e.preventDefault();
         return;
       }
 
       if (!BACK_KEY_CODES.includes(e.keyCode)) return;
       if (e.keyCode === BACKSPACE && isTextField(active)) return;
-      if (document.querySelector('[data-overlay]')) {
-        e.preventDefault();
-        window.history.back(); // useOverlay closes the popup
-      } else if (window.location.pathname !== '/') {
-        e.preventDefault();
-        goBack(navigate);
-      }
+      if (pressBack(navigate)) e.preventDefault();
     };
 
     window.addEventListener('keydown', onKeyDown);

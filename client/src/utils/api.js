@@ -78,6 +78,11 @@ export const pollDeviceLogin = (deviceCode) =>
 export const approveDeviceLogin = (userCode) =>
   api.post('auth/device/approve', { userCode });
 
+// Phone remote for TVs
+export const sendRemoteCommand = (command) => api.post('remote/send', command);
+export const pollRemoteCommands = (after) =>
+  api.get('remote/poll', { params: { after }, timeout: 35000 });
+
 export const userProfile = (token) =>
   api.get('auth/user/profile', {
     headers: { Authorization: `Bearer ${token}` },

@@ -26,7 +26,7 @@ export const isTv = readTvMode();
 
 if (isTv) document.documentElement.classList.add('tv-mode');
 
-export function switchTvMode(on) {
+export function switchTvMode(on, path = '/') {
   localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off');
-  window.location.replace('/');
+  window.location.replace(path);
 }

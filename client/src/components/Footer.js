@@ -32,6 +32,13 @@ const Footer = () => {
                 Search
               </a>
             </li>
+            {!isTv && (
+              <li>
+                <a href="/remote" className="hover:text-white transition">
+                  TV remote
+                </a>
+              </li>
+            )}
             <li>
               <button
                 onClick={() => switchTvMode(!isTv)}
