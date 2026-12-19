@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import './ai-features.css';
 import Header from './components/Header';
@@ -12,16 +13,26 @@ import WatchlistDetailsPage from './pages/WatchListDetailPage';
 import Profile from './pages/ProfilePage';
 import WatchMovie from './pages/watchMovie';
 import SeriesPage from './pages/SeriesPage';
+import LinkDevice from './pages/LinkDevice';
 import useAnalytics from './hooks/useAnalytics';
+import useTvNavigation from './tv/useTvNavigation';
+import { isTv, switchTvMode } from './tv/tvMode';
+
+// A short address to type on a TV whose browser isn't recognised
+function EnableTvMode() {
+  useEffect(() => switchTvMode(true), []);
+  return null;
+}
 
 function App() {
   useAnalytics();
+  useTvNavigation();
   const location = useLocation();
   const isWatchPage = location.pathname.startsWith('/watch/');
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col">
-      <Header />
+      {!(isTv && isWatchPage) && <Header />}
       <main className="flex-grow">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -34,6 +45,8 @@ function App() {
           <Route path="/watch/:id" element={<WatchMovie />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/link" element={<LinkDevice />} />
+          <Route path="/tv" element={<EnableTvMode />} />
           <Route path="/signup" element={<SignupPage />} />
         </Routes>
       </main>

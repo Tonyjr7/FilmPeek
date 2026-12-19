@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import axios from 'axios';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Toast from '../components/Toast';
+import TvLogin from '../components/TvLogin';
 import { signIn } from '../utils/api';
+import { getNextPath, withNext } from '../utils/loginRedirect';
+import { isTv } from '../tv/tvMode';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -10,7 +12,10 @@ export default function LoginPage() {
   const [toast, setToast] = useState(null); // toast state {message, type}
   const [loading, setLoading] = useState(false);
 
+  const [useQr, setUseQr] = useState(isTv);
+
   const navigate = useNavigate();
+  const nextPath = getNextPath(useLocation().search);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,7 +32,7 @@ export default function LoginPage() {
       localStorage.setItem('token', token);
 
       setToast({ message: 'Login successful', type: 'success' });
-      setTimeout(() => navigate('/'), 1500); // navigate after toast
+      setTimeout(() => navigate(nextPath, { replace: true }), 1500); // navigate after toast
     } catch (err) {
       setToast({
         message: err.response?.data?.message || 'Login failed',
@@ -37,6 +42,8 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (useQr) return <TvLogin onUsePassword={() => setUseQr(false)} />;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-black px-4">
@@ -93,10 +100,18 @@ export default function LoginPage() {
           </button>
         </form>
 
+        <button
+          type="button"
+          onClick={() => setUseQr(true)}
+          className="w-full mt-4 py-3 rounded-md border border-gray-300 text-gray-800 font-semibold hover:bg-gray-100"
+        >
+          Sign in with a QR code
+        </button>
+
         <p className="text-center mt-6 text-gray-700">
           Don't have an account?{' '}
           <Link
-            to="/signup"
+            to={withNext('/signup', nextPath)}
             className="text-yellow-600 hover:underline font-medium"
           >
             Sign up

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import MovieModal from '../components/MovieModal';
+import pressable from '../tv/pressable';
 import {
   fetchWatchList,
   getMovieDetails,
@@ -101,8 +102,8 @@ export default function WatchlistDetailsPage() {
           movies.map((movie) => (
             <div
               key={movie.id || movie._id}
-              onClick={() => handleMoreInfoClick(movie.id || movie._id)}
-              className="bg-zinc-800 rounded-lg overflow-hidden transform transition-transform duration-200 hover:scale-105 cursor-pointer"
+              {...pressable(() => handleMoreInfoClick(movie.id || movie._id), movie.title)}
+              className="tv-card bg-zinc-800 rounded-lg overflow-hidden transform transition-transform duration-200 hover:scale-105 cursor-pointer"
             >
               <img
                 src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`}

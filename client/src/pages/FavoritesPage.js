@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import MovieModal from '../components/MovieModal';
+import pressable from '../tv/pressable';
 import {
   fetchFavorites,
   getMovieDetails,
@@ -81,8 +82,8 @@ export default function FavoritesPage() {
               favorites.map((item) => (
                 <div
                   key={item.id}
-                  onClick={() => handleMoreInfoClick(item.id)}
-                  className="bg-zinc-800 rounded-lg overflow-hidden transform transition-transform duration-200 hover:scale-105 cursor-pointer"
+                  {...pressable(() => handleMoreInfoClick(item.id), item.title)}
+                  className="tv-card bg-zinc-800 rounded-lg overflow-hidden transform transition-transform duration-200 hover:scale-105 cursor-pointer"
                 >
                   <img
                     src={`https://image.tmdb.org/t/p/w500${item.poster_path}`}

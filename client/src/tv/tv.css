@@ -1,0 +1,61 @@
+/* Fallbacks for older TV browsers (Chromium before 88) */
+.inset-0 {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+@supports not (aspect-ratio: 16 / 9) {
+  .aspect-video {
+    height: 0;
+    padding-bottom: 56.25%;
+  }
+  .aspect-video > img {
+    position: absolute;
+  }
+}
+
+/* Everything sized in rem grows with this, for viewing from the sofa */
+.tv-mode {
+  font-size: 18px;
+}
+@media (min-width: 1600px) {
+  .tv-mode {
+    font-size: 24px;
+  }
+}
+
+/* The highlight must be obvious from across the room */
+.tv-mode :focus {
+  outline: 4px solid #fbbf24 !important;
+  outline-offset: 3px;
+}
+.tv-mode .tv-card:focus {
+  transform: scale(1.06);
+  z-index: 1;
+}
+
+.tv-mode .tv-row {
+  scroll-behavior: auto;
+  /* Room for the highlight, which the scrolling row would otherwise cut off */
+  padding: 1rem;
+  margin: 0 -1rem;
+}
+.tv-mode .tv-card-size {
+  width: 12rem;
+  height: 18rem;
+}
+.tv-mode .tv-no-clip {
+  max-height: none;
+  padding: 0.5rem;
+}
+
+/* Blur and looping effects are slow on TV hardware */
+.tv-mode * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.tv-mode .blur-3xl,
+.tv-mode .animate-ping {
+  display: none;
+}

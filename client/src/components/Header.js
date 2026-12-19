@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/solid';
 
 import Toast from './Toast'; // Make sure this path is correct
+import { isTv } from '../tv/tvMode';
 
 export default function Header() {
   const [activeLink, setActiveLink] = useState('home');
@@ -116,7 +117,10 @@ export default function Header() {
               {/* Search Icon and Input */}
               <div className="relative flex items-center">
                 <button
-                  onClick={() => setShowSearch((prev) => !prev)}
+                  aria-label="Search"
+                  onClick={() =>
+                    isTv ? navigate('/search') : setShowSearch((prev) => !prev)
+                  }
                   className="flex items-center space-x-2 text-white hover:text-yellow-400 focus:outline-none"
                 >
                   <MagnifyingGlassIcon className="w-5 h-5" />
@@ -125,7 +129,7 @@ export default function Header() {
                 <form
                   onSubmit={handleSearchSubmit}
                   className={`overflow-hidden transition-all duration-300 ml-2 ${
-                    showSearch ? 'w-64 opacity-100' : 'w-0 opacity-0'
+                    showSearch ? 'w-64 opacity-100' : 'w-0 opacity-0 invisible'
                   }`}
                 >
                   <input

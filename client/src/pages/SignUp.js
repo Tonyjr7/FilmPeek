@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import axios from 'axios';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { signUp } from '../utils/api';
+import { getNextPath, withNext } from '../utils/loginRedirect';
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
@@ -10,6 +10,7 @@ export default function SignupPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const loginPath = withNext('/login', getNextPath(useLocation().search));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,8 +23,8 @@ export default function SignupPage() {
 
     setLoading(true);
     try {
-      const response = await signUp(name, email, password);
-      navigate('/login');
+      await signUp(name, email, password);
+      navigate(loginPath);
     } catch (err) {
       setError(err.response?.data?.message || 'Signup failed');
     } finally {
@@ -107,7 +108,7 @@ export default function SignupPage() {
         <p className="text-center mt-6 text-gray-700">
           Already have an account?{' '}
           <Link
-            to="/login"
+            to={loginPath}
             className="text-yellow-600 hover:underline font-medium"
           >
             Log in

@@ -18,6 +18,10 @@ import {
   seriesTrailer,
   getSeriesSeasonDetails,
 } from '../utils/api';
+import pressable from '../tv/pressable';
+import useOverlay from '../tv/useOverlay';
+import { focusElement } from '../tv/useTvNavigation';
+import { isTv as isTvDevice } from '../tv/tvMode';
 
 export default function MovieModal({
   movie,
@@ -25,6 +29,7 @@ export default function MovieModal({
   similarMovies,
   onMovieSelect,
 }) {
+  const overlayRef = useOverlay(onClose);
   const auth_token = localStorage.getItem('token');
   const [favorites, setFavorites] = useState([]);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -152,11 +157,14 @@ export default function MovieModal({
     }, 2000);
   };
 
+  // Replaces this popup's history entry, so Back from the player returns to the page
   const handlePlayMovie = (movieId, seasonNum = selectedSeason, epNum = selectedEpisode) => {
     if (isTv) {
-      navigate(`/watch/tv/${movieId}?s=${seasonNum}&e=${epNum}`);
+      navigate(`/watch/tv/${movieId}?s=${seasonNum}&e=${epNum}`, {
+        replace: true,
+      });
     } else {
-      navigate(`/watch/${movieId}`);
+      navigate(`/watch/${movieId}`, { replace: true });
     }
   };
 
@@ -185,10 +193,15 @@ export default function MovieModal({
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 px-4">
+      <div
+        ref={overlayRef}
+        data-overlay
+        className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 px-4"
+      >
         <div className="bg-black rounded-2xl relative shadow-xl text-white overflow-y-auto max-h-[90vh] w-full max-w-[95vw] md:max-w-5xl no-scrollbar">
           <button
             className="absolute top-3 right-3 text-gray-400 hover:text-white transition z-10"
+            aria-label="Close"
             onClick={onClose}
           >
             <XMarkIcon className="w-8 h-8" />
@@ -209,7 +222,7 @@ export default function MovieModal({
               </>
             ) : (
               <img
-                src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
+                src={`https://image.tmdb.org/t/p/${isTvDevice ? 'w1280' : 'original'}${movie.backdrop_path}`}
                 alt={movie.title}
                 className="w-full h-full object-cover rounded-t-2xl"
               />
@@ -223,6 +236,7 @@ export default function MovieModal({
 
             <div className="flex items-center gap-3 sm:gap-3 sm:flex-wrap">
               <button
+                data-autofocus
                 onClick={() => handlePlayMovie(movie.id)}
                 className="flex items-center gap-2 px-4 py-2 text-sm md:text-lg h-[48px] sm:h-[60px] rounded-md bg-red-600 text-white font-semibold hover:bg-red-500 transition"
               >
@@ -238,6 +252,9 @@ export default function MovieModal({
               </button>
 
               <button
+                aria-label={
+                  isFavorite ? 'Remove from favorites' : 'Add to favorites'
+                }
                 onClick={() => handleToggleFavorite(movie.id)}
                 className={`flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full transition ${
                   isFavorite
@@ -301,7 +318,28 @@ export default function MovieModal({
                       {episodes.length} Episodes
                     </span>
                   </h3>
-                  {seasonsList.length > 0 && (
+                  {/* Dropdowns are awkward with a remote, so TVs get buttons */}
+                  {isTvDevice && seasonsList.length > 1 && (
+                    <div className="flex flex-wrap">
+                      {seasonsList.map((s) => (
+                        <button
+                          key={s.id || s.season_number}
+                          onClick={() => {
+                            setSelectedSeason(s.season_number);
+                            setSelectedEpisode(1);
+                          }}
+                          className={`m-1 px-4 py-2 rounded-md font-semibold text-sm ${
+                            s.season_number === selectedSeason
+                              ? 'bg-amber-500 text-black'
+                              : 'bg-zinc-800 text-white'
+                          }`}
+                        >
+                          Season {s.season_number}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {!isTvDevice && seasonsList.length > 0 && (
                     <div className="flex items-center gap-2">
                       <label className="text-sm text-gray-400 font-medium">Season:</label>
                       <select
@@ -329,14 +367,14 @@ export default function MovieModal({
                 ) : episodes.length === 0 ? (
                   <p className="text-gray-400 text-sm italic">No episodes available for this season.</p>
                 ) : (
-                  <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 no-scrollbar">
+                  <div className="tv-no-clip space-y-3 max-h-[400px] overflow-y-auto pr-2 no-scrollbar">
                     {episodes.map((ep) => (
                       <div
                         key={ep.id}
-                        onClick={() => {
+                        {...pressable(() => {
                           setSelectedEpisode(ep.episode_number);
                           handlePlayMovie(movie.id, selectedSeason, ep.episode_number);
-                        }}
+                        }, `Play episode ${ep.episode_number}: ${ep.name}`)}
                         className="flex flex-col sm:flex-row gap-4 p-3 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 transition cursor-pointer group border border-zinc-800 hover:border-amber-500/50"
                       >
                         <div className="relative w-full sm:w-44 h-28 flex-shrink-0 bg-zinc-800 rounded-md overflow-hidden">
@@ -392,15 +430,19 @@ export default function MovieModal({
                   {similarMovies.map((similar) => (
                     <div
                       key={similar.id}
-                      onClick={() => {
+                      {...pressable(() => {
                         setShowTrailer(false);
                         setTrailerKey(null);
                         if (player && player.stopVideo) {
                           player.stopVideo();
                         }
                         onMovieSelect(similar.id);
-                      }}
-                      className="bg-zinc-800 h-80 rounded-lg overflow-hidden transform transition-transform duration-200 hover:scale-105 cursor-pointer"
+                        // The popup stays open with the new title, so start at its top
+                        const play =
+                          overlayRef.current?.querySelector('[data-autofocus]');
+                        if (isTvDevice && play) focusElement(play);
+                      }, similar.title)}
+                      className="tv-card bg-zinc-800 h-80 rounded-lg overflow-hidden transform transition-transform duration-200 hover:scale-105 cursor-pointer"
                     >
                       <img
                         src={`https://image.tmdb.org/t/p/w500${similar.poster_path}`}

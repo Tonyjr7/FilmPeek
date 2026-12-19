@@ -3,12 +3,15 @@ import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { getWatchlists, createWatchlist, addToWatchList } from '../utils/api';
 import Toast from './Toast';
+import pressable from '../tv/pressable';
+import useOverlay from '../tv/useOverlay';
 
 export default function WatchlistModal({
   onClose,
   onSelectWatchlist,
   movieId,
 }) {
+  const overlayRef = useOverlay(onClose);
   const auth_token = localStorage.getItem('token');
   const [watchlists, setWatchlists] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +78,11 @@ export default function WatchlistModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9999] px-4">
+    <div
+      ref={overlayRef}
+      data-overlay
+      className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9999] px-4"
+    >
       <div className="bg-gray-900 rounded-lg max-w-md w-full p-6 text-white shadow-lg">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold">Your Watchlists</h2>
@@ -98,9 +105,9 @@ export default function WatchlistModal({
               watchlists.map((wl, i) => (
                 <li
                   key={wl?._id ?? i}
-                  onClick={() =>
-                    !addingMovie && wl?._id && handleAddMovie(wl._id)
-                  }
+                  {...pressable(
+                    () => !addingMovie && wl?._id && handleAddMovie(wl._id),
+                  )}
                   className={`cursor-pointer px-3 py-2 rounded hover:bg-amber-600 transition ${
                     addingMovie ? 'opacity-50 pointer-events-none' : ''
                   }`}
@@ -135,6 +142,7 @@ export default function WatchlistModal({
           </div>
         ) : (
           <button
+            data-autofocus
             onClick={() => setAddingNew(true)}
             className="flex items-center justify-center gap-2 w-full py-2 bg-amber-500 hover:bg-amber-400 rounded text-black font-semibold transition"
           >

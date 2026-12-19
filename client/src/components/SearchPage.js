@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import MovieModal from './MovieModal';
+import pressable from '../tv/pressable';
 import {
   getMovieDetails,
   getSimilarMovies,
@@ -104,6 +105,7 @@ export default function SearchPage() {
         <div className="mb-6 flex flex-col md:flex-row gap-4 items-center justify-between">
           <input
             type="text"
+            data-autofocus
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search for movies or TV series..."
@@ -149,8 +151,11 @@ export default function SearchPage() {
           {searchResults.map((item) => (
             <div
               key={`${item.media_type}-${item.id}`}
-              onClick={() => handleMoreInfoClick(item.id, item.media_type)}
-              className="cursor-pointer rounded-xl overflow-hidden bg-white/5 hover:scale-105 hover:shadow-lg hover:shadow-amber-500/20 transition-transform relative group"
+              {...pressable(
+                () => handleMoreInfoClick(item.id, item.media_type),
+                item.title,
+              )}
+              className="tv-card cursor-pointer rounded-xl overflow-hidden bg-white/5 hover:scale-105 hover:shadow-lg hover:shadow-amber-500/20 transition-transform relative group"
             >
               <img
                 src={
