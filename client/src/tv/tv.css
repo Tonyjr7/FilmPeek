@@ -50,6 +50,19 @@
   padding: 0.5rem;
 }
 
+/* Some TV browsers only offer a mouse pointer: show what it is over,
+   and don't hide the row arrows until it happens to find them */
+.tv-mode a:hover,
+.tv-mode button:hover,
+.tv-mode [role='button']:hover {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}
+.tv-mode .tv-row-arrow {
+  opacity: 1;
+  padding: 1.5rem 0.75rem;
+}
+
 /* Blur and looping effects are slow on TV hardware */
 .tv-mode * {
   -webkit-backdrop-filter: none !important;

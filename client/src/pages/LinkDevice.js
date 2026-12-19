@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { approveDeviceLogin } from '../utils/api';
 import { withNext } from '../utils/loginRedirect';
 
 // Opened on the phone by scanning the TV's QR code
 export default function LinkDevice() {
   const { pathname, search } = useLocation();
+  const navigate = useNavigate();
   const scannedCode = new URLSearchParams(search).get('code') || '';
   const [code, setCode] = useState(scannedCode.toUpperCase());
-  const [status, setStatus] = useState('idle'); // idle, saving, done
+  const [status, setStatus] = useState('idle'); // idle, saving
   const [error, setError] = useState('');
 
   if (!localStorage.getItem('token')) {
@@ -21,7 +22,7 @@ export default function LinkDevice() {
     setStatus('saving');
     try {
       await approveDeviceLogin(code);
-      setStatus('done');
+      navigate('/remote', { replace: true });
     } catch (err) {
       const httpStatus = err.response?.status;
       if (httpStatus === 401 || httpStatus === 403) {
@@ -40,14 +41,6 @@ export default function LinkDevice() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-black px-4">
       <div className="bg-zinc-900 rounded-lg max-w-md w-full p-8 text-center">
-        {status === 'done' ? (
-          <>
-            <h1 className="text-3xl font-bold mb-4">Your TV is signed in</h1>
-            <p className="text-gray-300">
-              It will continue in a few seconds. You can close this page.
-            </p>
-          </>
-        ) : (
           <form onSubmit={handleSubmit}>
             <h1 className="text-3xl font-bold mb-4">Sign in your TV</h1>
             <label htmlFor="tv-code" className="block text-gray-300 mb-4">
@@ -83,7 +76,6 @@ export default function LinkDevice() {
               account.
             </p>
           </form>
-        )}
       </div>
     </div>
   );

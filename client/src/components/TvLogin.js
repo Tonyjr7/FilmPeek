@@ -94,6 +94,7 @@ export default function TvLogin({ onUsePassword }) {
             <li>Point your phone's camera at the QR code.</li>
             <li>Open the link and log in if you're asked to.</li>
             <li>Check the code matches, then tap Sign in TV.</li>
+            <li>Your phone becomes the remote.</li>
           </ol>
           {status === 'waiting' && (
             <p className="mt-6 text-lg text-gray-400">

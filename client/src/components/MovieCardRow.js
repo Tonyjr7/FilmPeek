@@ -84,7 +84,7 @@ export default function MovieCardRow({ title, endpoint, mediaType = 'movie' }) {
           onClick={() => handleScroll('left')}
           aria-label="Scroll left"
           tabIndex={-1}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-black/80 hover:bg-amber-500 hover:text-black text-white p-3 rounded-r-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center border-y border-r border-white/20"
+          className="tv-row-arrow absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-black/80 hover:bg-amber-500 hover:text-black text-white p-3 rounded-r-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center border-y border-r border-white/20"
         >
           <ChevronLeftIcon className="w-7 h-7" />
         </button>
@@ -123,7 +123,7 @@ export default function MovieCardRow({ title, endpoint, mediaType = 'movie' }) {
           onClick={() => handleScroll('right')}
           aria-label="Scroll right"
           tabIndex={-1}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-black/80 hover:bg-amber-500 hover:text-black text-white p-3 rounded-l-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center border-y border-l border-white/20"
+          className="tv-row-arrow absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-black/80 hover:bg-amber-500 hover:text-black text-white p-3 rounded-l-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center border-y border-l border-white/20"
         >
           <ChevronRightIcon className="w-7 h-7" />
         </button>
